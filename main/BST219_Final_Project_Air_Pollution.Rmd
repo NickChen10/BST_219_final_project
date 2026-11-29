@@ -433,8 +433,6 @@ Aotizhongxin 38; Changping 29; Dingling 31; Dongsi 33; Guanyuan 24; Gucheng 27; 
 
 Part d) Huairou has the most missing pm25 days (41) and Wanliu has the fewest (12)
 
->
-
 ### Question 3.2 (4 points)
 
 Choose **one** way to handle missing `pm25` and build `air_analytic`:
@@ -449,11 +447,34 @@ b) Report the number of rows and the mean `pm25` before and after handling missi
 c) Say which missingness mechanism (MCAR, MAR, MNAR) is most plausible and why (*why might a monitor stop recording?*).
 
 ```{r q3-2}
-# Your code here
+#PART B
+
+#going with option A (explanation in written response)
+#number of rows BEFORE handling missing values
+nrow(air_daily)
+#mean pm25 BEFORE handling missing values
+mean(air_daily$pm25, na.rm = TRUE)
+
+#making air_analytic by dropping station days with missing pm25
+air_analytic <- air_daily %>% filter(!is.na(pm25))
+
+#number of rows AFTER handling missing values
+nrow(air_analytic)
+#mean pm25 AFTER handling missing values
+mean(air_analytic$pm25, na.rm = TRUE)
+
+#difference in number of rows is 368, which is what I would expect from n_missing being 368 in part 3.1
 
 ```
 
 **Your answer:**
+
+PART A: considering that the station with the most missing values was Huairou with 41 missing days (2.8%), or about 2.1% missingness total (368 missing out of 17,532), I chose to drop the days with missing PM2.5 readings to do a complete-case analysis. Filling gaps with each station's median would likely label most filled-in days "not unhealthy," as more than half of all days in every season were below the 75 µg/m³ line when referring back to part 2.3. Moreover, imputing with the median would add hundreds of identical, artificial readings, making the air look more uniform than in reality. However, the drawback of dropping days is that if the missing days differ from the recorded ones, for example if monitors tend to fail in foggy or very polluted conditions, the complete-case results describe the recorded days better than all days.
+
+PART B: before dropping missing values, there were 17,532 rows and the mean PM2.5 was 80 µg/m³. After handling missing values, there are 17,164 rows and the mean PM2.5 is 80 µg/m³.
+
+PART C: I believe NMAR is the most plausible mechanism (a pattern to the missingness, but it isn't due to any observed data, but is attributed to the missing value itself). In this case, missing data could occur on days with extremely heavy pollution (high PM2.5 values) that overwhelm the monitor. A [2026 news report](https://www.newslaundry.com/2026/11/12/cpcb-has-an-explanation-for-missing-diwali-data-it-doesnt-have-a-solution) on Delhi's Diwali pollution found that many missing hourly readings occurred when concentrations approached the instruments' upper limit of 1,000 µg/m³, which our data's maximum reading of 999 µg/m³ is consistent with (as discussed in part 1.2). Weather could also cause outages, which would suggest MAR, but research on [humidity](https://link.springer.com/article/10.4209/aaqr.220195) and [fog](https://zenodo.org/records/10793534) mostly describes it distorting readings, not erasing them, and reference-grade monitors typically dry incoming air. Moreover, given that imputation is usually not recommended for NMAR, this further supports my decision to drop the missing days. Considering that only about 2% of days are missing, dropping them should have limited effect, but conclusions about the very worst pollution days should be interpreted with caution.
+
 
 >
 
