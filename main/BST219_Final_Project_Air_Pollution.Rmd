@@ -404,7 +404,7 @@ b) Which variable has the most missing data?
 c) Report the **number of missing `pm25` values per station**.
 d) Which station has the most missing `pm25` days, and which the fewest?
 
-```{r q3-1-provided, eval = FALSE}
+```{r q3-1-provided}
 air_daily %>%
   summarize(across(everything(), ~ sum(is.na(.x)))) %>%
   pivot_longer(everything(), names_to = "variable", values_to = "n_missing") %>%
@@ -414,10 +414,24 @@ air_daily %>%
 ```{r q3-1}
 # Missing pm25 by station (hint: group_by(station) then summarize(sum(is.na(pm25))))
 
+#following hint above
+missing_pm25_by_station <- air_daily %>% group_by(station) %>%
+  summarize(n_missing_pm25 = sum(is.na(pm25)))
+
+#seeing output
+missing_pm25_by_station
+
 ```
 
 
 **Your answer:**
+
+Part b) The variables pm25 and unhealthy both have the same value and the most missing data (368 missing values each or 2.1%), though unhealthy is missing on the same station-days as pm25 because it is derived from pm25.
+
+Part c) Reporting the number of missing pm25 values by station:
+Aotizhongxin 38; Changping 29; Dingling 31; Dongsi 33; Guanyuan 24; Gucheng 27; Huairou 41; Nongzhanguan 26; Shunyi 38; Tiantan 36; Wanliu 12; Wanshouxigong 33
+
+Part d) Huairou has the most missing pm25 days (41) and Wanliu has the fewest (12)
 
 >
 
