@@ -426,12 +426,12 @@ missing_pm25_by_station
 
 **Your answer:**
 
-Part b) The variables pm25 and unhealthy both have the same value and the most missing data (368 missing values each or 2.1%), though unhealthy is missing on the same station-days as pm25 because it is derived from pm25.
+PART B: The variables pm25 and unhealthy both have the same value and the most missing data (368 missing values each or 2.1%), though unhealthy is missing on the same station-days as pm25 because it is derived from pm25.
 
-Part c) Reporting the number of missing pm25 values by station:
+PART C: Reporting the number of missing pm25 values by station:
 Aotizhongxin 38; Changping 29; Dingling 31; Dongsi 33; Guanyuan 24; Gucheng 27; Huairou 41; Nongzhanguan 26; Shunyi 38; Tiantan 36; Wanliu 12; Wanshouxigong 33
 
-Part d) Huairou has the most missing pm25 days (41) and Wanliu has the fewest (12)
+PART D: Huairou has the most missing pm25 days (41) and Wanliu has the fewest (12)
 
 ### Question 3.2 (4 points)
 
@@ -469,9 +469,9 @@ mean(air_analytic$pm25, na.rm = TRUE)
 
 **Your answer:**
 
-PART A: considering that the station with the most missing values was Huairou with 41 missing days (2.8%), or about 2.1% missingness total (368 missing out of 17,532), I chose to drop the days with missing PM2.5 readings to do a complete-case analysis. Filling gaps with each station's median would likely label most filled-in days "not unhealthy," as more than half of all days in every season were below the 75 µg/m³ line when referring back to part 2.3. Moreover, imputing with the median would add hundreds of identical, artificial readings, making the air look more uniform than in reality. However, the drawback of dropping days is that if the missing days differ from the recorded ones, for example if monitors tend to fail in foggy or very polluted conditions, the complete-case results describe the recorded days better than all days.
+PART A: Considering that the station with the most missing values was Huairou with 41 missing days (2.8%), or about 2.1% missingness total (368 missing out of 17,532), I chose to drop the days with missing PM2.5 readings to do a complete-case analysis. Filling gaps with each station's median would likely label most filled-in days "not unhealthy," as more than half of all days in every season were below the 75 µg/m³ line when referring back to part 2.3. Moreover, imputing with the median would add hundreds of identical, artificial readings, making the air look more uniform than in reality. However, the drawback of dropping days is that if the missing days differ from the recorded ones, for example if monitors tend to fail in foggy or very polluted conditions, the complete-case results describe the recorded days better than all days.
 
-PART B: before dropping missing values, there were 17,532 rows and the mean PM2.5 was 80 µg/m³. After handling missing values, there are 17,164 rows and the mean PM2.5 is 80 µg/m³.
+PART B: Before dropping missing values, there were 17,532 rows and the mean PM2.5 was 80 µg/m³. After handling missing values, there are 17,164 rows and the mean PM2.5 is 80 µg/m³.
 
 PART C: I believe MNAR (NMAR in our lecture) is the most plausible mechanism (a pattern to the missingness, but it isn't due to any observed data, but is attributed to the missing value itself). In this case, missing data could occur on days with extremely heavy pollution (high PM2.5 values) that overwhelm the monitor. A [2026 news report](https://www.bbc.com/news/articles/c30rkwpxdx50o) on Delhi's Diwali pollution found that many missing hourly readings occurred when concentrations approached the instruments' upper limit of 1,000 µg/m³, which our data's maximum reading of 999 µg/m³ is consistent with (as discussed in part 1.2). Weather could also cause outages, which would suggest MAR, but research on [humidity](https://link.springer.com/article/10.4209/aaqr.220195) and [fog](https://zenodo.org/records/10793534) mostly describes it distorting readings, not erasing them, and reference-grade monitors typically dry incoming air. Moreover, given that imputation is usually not recommended for NMAR, this further supports my decision to drop the missing days. Considering that only about 2% of days are missing, dropping them should have limited effect, but conclusions about the very worst pollution days should be interpreted with caution.
 
