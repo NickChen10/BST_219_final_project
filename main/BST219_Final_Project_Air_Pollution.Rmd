@@ -473,7 +473,7 @@ PART A: considering that the station with the most missing values was Huairou wi
 
 PART B: before dropping missing values, there were 17,532 rows and the mean PM2.5 was 80 µg/m³. After handling missing values, there are 17,164 rows and the mean PM2.5 is 80 µg/m³.
 
-PART C: I believe NMAR is the most plausible mechanism (a pattern to the missingness, but it isn't due to any observed data, but is attributed to the missing value itself). In this case, missing data could occur on days with extremely heavy pollution (high PM2.5 values) that overwhelm the monitor. A [2026 news report](https://www.newslaundry.com/2026/11/12/cpcb-has-an-explanation-for-missing-diwali-data-it-doesnt-have-a-solution) on Delhi's Diwali pollution found that many missing hourly readings occurred when concentrations approached the instruments' upper limit of 1,000 µg/m³, which our data's maximum reading of 999 µg/m³ is consistent with (as discussed in part 1.2). Weather could also cause outages, which would suggest MAR, but research on [humidity](https://link.springer.com/article/10.4209/aaqr.220195) and [fog](https://zenodo.org/records/10793534) mostly describes it distorting readings, not erasing them, and reference-grade monitors typically dry incoming air. Moreover, given that imputation is usually not recommended for NMAR, this further supports my decision to drop the missing days. Considering that only about 2% of days are missing, dropping them should have limited effect, but conclusions about the very worst pollution days should be interpreted with caution.
+PART C: I believe MNAR (NMAR in our lecture) is the most plausible mechanism (a pattern to the missingness, but it isn't due to any observed data, but is attributed to the missing value itself). In this case, missing data could occur on days with extremely heavy pollution (high PM2.5 values) that overwhelm the monitor. A [2026 news report](https://www.bbc.com/news/articles/c30rkwpxdx50o) on Delhi's Diwali pollution found that many missing hourly readings occurred when concentrations approached the instruments' upper limit of 1,000 µg/m³, which our data's maximum reading of 999 µg/m³ is consistent with (as discussed in part 1.2). Weather could also cause outages, which would suggest MAR, but research on [humidity](https://link.springer.com/article/10.4209/aaqr.220195) and [fog](https://zenodo.org/records/10793534) mostly describes it distorting readings, not erasing them, and reference-grade monitors typically dry incoming air. Moreover, given that imputation is usually not recommended for NMAR, this further supports my decision to drop the missing days. Considering that only about 2% of days are missing, dropping them should have limited effect, but conclusions about the very worst pollution days should be interpreted with caution.
 
 
 >
@@ -489,11 +489,23 @@ b) Which season has the highest PM~2.5~?
 c) The mean is higher than the median in every season. What does that say about the shape of the distribution, and which would you report as the "typical day"?
 
 ```{r q4-1}
-# Your code here
+#PART A
+#summarizing pm25 by season
+#using air_analytic with droppped missing data
+#using summarize (notes from lecture 5)
+pm25_by_season <- air_analytic %>% group_by(season) %>%
+  summarize(pm25_mean = mean(pm25), pm25_median = median(pm25), pm25_sd = sd(pm25), pm25_IQR = IQR(pm25)) %>%
+  ungroup()
+
+pm25_by_season
 
 ```
 
 **Your answer:**
+
+PART B: Winter has the highest PM2.5 with a mean of 95 µg/m³ and median of 65 µg/m³.
+
+PART C: Considering the mean is higher than the median in every season, this indicates that the distribution is right-skewed, so there are more higher values of PM2.5 that pulls the average upward. Therefore, with a skewed distribution, it would be more appropriate to report the median and IQR. So for a typical day, I would report the median.
 
 >
 
@@ -505,12 +517,52 @@ a) Use **`CreateTableOne()`** to make a **Table 1** comparing **unhealthy vs. he
 b) Describe **two** differences between unhealthy and healthy days.
 c) In one or two **plain-language** sentences, describe what a typical unhealthy day "looks like" for the director.
 
+
 ```{r q4-2}
-# Your code here
+#PART A
+
+#first checking the distributions of the continuous variables (temp, dryness, wspm), coding structure from Homework 4 and Lecture 19
+air_analytic %>%
+  ggplot(aes(temp)) +
+  geom_histogram(color = "black", fill = "darkred", bins = 20) +
+  xlab("Daily average temperature (°C)")
+
+air_analytic %>%
+  ggplot(aes(dryness)) +
+  geom_histogram(color = "black", fill = "darkred", bins = 20) +
+  xlab("Daily average temperature–dew point difference (°C)")
+
+air_analytic %>%
+  ggplot(aes(wspm)) +
+  geom_histogram(color = "black", fill = "darkred", bins = 20) +
+  xlab("Daily average wind speed (m/s)")
 
 ```
 
+```{r}
+#PART A CONT:
+
+#now that I know what is normally or non-normally distributed, using code structure from Lecture 15 to set up Table One
+
+vars <- c("temp", "dryness", "wspm", "rain_any", "wind_dir", "season")
+
+#defining non-normal
+nonNormalVars <- c("temp", "dryness", "wspm")
+
+#stratifying by unhealthy and adding overall column to table
+t1 <- CreateTableOne(vars = vars, data = air_analytic, strata = "unhealthy", addOverall = TRUE)
+
+#rounding to 2 digits (same as Homework 4)
+options(digits = 2)
+kableone(t1, nonnormal = nonNormalVars)
+```
+
+
 **Your answer:**
+
+PART B: Two clear differences are wind (wspm) and dryness/humidity. Unhealthy days had slower wind speeds, with a median wind speed of 1.32 m/s vs. 1.73 m/s on healthy days. Unhealthy days also had more humid air, as the median "dryness" (gap between temperature and dew point) was 7.4 degrees C vs. 13.0 degrees C (a smaller gap indicating more moisture). One possible explanation for unhealthy days having slower wind speeds could be that wind helps disperse pollutants and move them out of an area, therefore on "calm" days, pollution is more likely to stay and build up [(source)](https://www.iqair.com/newsroom/wind-weather-air-pollution). Furthermore, humid air has also been described to trap pollutants close to the ground and reduce air circulation [(source)](https://airly.org/en/how-does-humidity-affect-air-quality-all-you-need-to-know/), which also raises pollutant concentrations and could be an explanation for higher humidity/less dryness in unhealthy days.
+
+PART C: A typical unhealthy day has low winds and high humidity.
 
 >
 
