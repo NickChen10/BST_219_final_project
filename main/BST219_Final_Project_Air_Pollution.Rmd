@@ -575,39 +575,88 @@ Make the three figures below with **ggplot2**. Under each, write **a)** a one-se
 Plot the **monthly average PM~2.5~** across all stations over the four years, and add a horizontal reference line at **75 µg/m³**.
 
 ```{r q5-1}
-# Your code here
+# Calculate monthly average PM2.5 across all stations
+pm25_monthly <- air_analytic %>%
+  mutate(month_date = floor_date(date, unit = "month")) %>%
+  group_by(month_date) %>%
+  summarize(pm25_mean = mean(pm25)) %>%
+  ungroup()
 
+# Plot monthly average PM2.5 with a reference line at 75 µg/m³
+ggplot(pm25_monthly, aes(x = month_date, y = pm25_mean)) +
+  geom_line(color = "darkred", linewidth = 0.8) +
+  geom_point(color = "darkred", size = 1.5) +
+  geom_hline(yintercept = 75, linetype = "dashed", color = "black") +
+  scale_x_date(date_breaks = "6 months", date_labels = "%b %Y") +
+  labs(title = "Monthly Average PM2.5 Across Beijing Monitoring Stations",
+       x = "Month",
+       y = "Monthly average PM2.5 (µg/m³)") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+# Calculate the number and percentage of months above 75 µg/m³
+pm25_monthly %>%
+  summarize(total_months = n(),
+            months_above_75 = sum(pm25_mean > 75),
+            percent_above_75 = round(mean(pm25_mean > 75) * 100, 1))
+
+# Identify the month with the highest average PM2.5
+pm25_monthly %>%
+  slice_max(pm25_mean, n = 1)
 ```
 
 **Your answer:**
+a) Monthly average PM2.5 concentrations in Beijing tend to be higher in winter, peaking at 149 µg/m³ in December 2015, with 23 of 48 months (48%) exceeding the 75 µg/m³ reference level.
 
->
+b) A line plot with points was used to show changes over time and highlight seasonal patterns. The dashed horizontal line at 75 µg/m³ provides a clear reference for comparing pollution levels across months.
 
 ### Question 5.2 — Differences across stations (4 points)
 
 Compare daily PM~2.5~ across the **12 stations** with boxplots, **ordered by median** (hint: `fct_reorder()`).
 
 ```{r q5-2}
-# Your code here
+# Reorder stations by median PM2.5
+ggplot(air_analytic, aes(x = fct_reorder(station, pm25, .fun = median), y = pm25)) +
+  geom_boxplot(fill = "darkred", alpha = 0.5, outlier.size = 0.8) +
+  labs(title = "Daily PM2.5 Concentrations Across Beijing Monitoring Stations",
+       x = "Monitoring station",
+       y = "Daily PM2.5 (µg/m³)") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
+# Calculate median and maximum PM2.5 for each station
+air_analytic %>%
+  group_by(station) %>%
+  summarize(median_pm25 = median(pm25),
+            max_pm25 = max(pm25)) %>%
+  arrange(median_pm25)
 ```
 
 **Your answer:**
+a) Dingling, Huairou, and Changping have lower median daily PM2.5 concentrations (46–53 µg/m³) than the other nine stations (60–66 µg/m³), although all 12 stations experience days with concentrations exceeding 400 µg/m³.
 
->
+b) Boxplots were used to compare the median, variability, and extreme values of daily PM2.5 across stations. Ordering the stations by median makes it easier to identify differences in typical pollution levels.
 
 ### Question 5.3 — Wind and PM~2.5~ (4 points)
 
 Show the relationship between daily **wind speed** and **PM~2.5~**, faceted **by season** (`facet_wrap(~ season)`). With ~17,000 points, use transparency (`alpha`).
 
 ```{r q5-3}
-# Your code here
-
+# Plot the relationship between wind speed and PM2.5 by season
+ggplot(air_analytic, aes(x = wspm, y = pm25)) +
+  geom_point(color = "darkred", alpha = 0.15, size = 0.8) +
+  facet_wrap(~ season) +
+  labs(title = "Relationship Between Wind Speed and Daily PM2.5 by Season",
+       x = "Daily wind speed (m/s)",
+       y = "Daily PM2.5 (µg/m³)") +
+  theme_minimal()
 ```
 
 **Your answer:**
 
->
+a) The highest daily PM2.5 concentrations tend to occur on days with low wind speeds, particularly in winter and fall, while the relationship between wind speed and PM2.5 is less pronounced in summer.
+
+b) A scatterplot was used to show the relationship between wind speed and PM2.5, with separate panels to compare patterns across seasons. Transparency was used to reduce overplotting and make the distribution of observations easier to see.
 
 # Part 6: Linear Regression — PM~2.5~ (12 points)
 
@@ -618,13 +667,18 @@ b) Interpret the slope in one sentence **with units**.
 c) Restate your interpretation in plain language for the director.
 
 ```{r q6-1}
-# Your code here
+# Fit a simple linear regression of PM2.5 on wind speed
+model_simple <- lm(pm25 ~ wspm, data = air_analytic)
 
+# Display the regression results
+summary(model_simple)
 ```
 
 **Your answer:**
 
->
+b) Days with a 1 m/s higher average wind speed have, on average, 33.98 µg/m³ lower daily PM2.5 concentrations.
+
+c) On windier days, Beijing tends to have cleaner air: for every additional 1 m/s of wind speed, daily PM2.5 levels are about 34 µg/m³ lower on average.
 
 ### Question 6.2 (8 points)
 
@@ -636,13 +690,29 @@ c) Interpret the percent change for **one** categorical level (a `season`, `wind
 d) Report the adjusted R² and explain in plain language what it means.
 
 ```{r q6-2}
-# Your code here
+# Fit a multiple linear regression model using log-transformed PM2.5
+lm_full <- lm(log(pm25) ~ wspm + dryness + rain_any + wind_dir + season + station, data = air_analytic)
 
+# Display the regression results
+summary(lm_full)
+
+# Convert coefficients to percent changes
+round((exp(coef(lm_full)) - 1) * 100, 1)
+
+# Check reference groups for categorical predictors
+lm_full$xlevels
+
+# Report adjusted R-squared
+summary(lm_full)$adj.r.squared
 ```
 
 **Your answer:**
 
->
+b) A 1 m/s higher daily wind speed is associated with approximately 23.0% lower PM2.5 concentrations, holding all other variables constant.
+
+c) Daily PM2.5 concentrations are approximately 58.4% lower in summer than in spring (the reference group), holding all other variables constant.
+
+d) The adjusted R² is 0.514, meaning that the model explains approximately 51.4% of the variation in log-transformed daily PM2.5 concentrations, accounting for the number of predictors included in the model.
 
 # Part 7: Machine Learning — Regression & Classification (18 points)
 
