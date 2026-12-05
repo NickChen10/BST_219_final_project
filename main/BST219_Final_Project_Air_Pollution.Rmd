@@ -732,13 +732,104 @@ d) Compare the model performances (1) citing the metrics and ROC plot above and 
 
 ```{r q7-1}
 # Load your ML package(s) here, e.g. library(rpart) or library(randomForest)
-# Set a seed, split into train/test, fit, predict on test, evaluate.
+library(caret)            # train(), trainControl(),
+library(splitstackshape)  # stratified() for the train/test split
+library(e1071)            # naiveBayes()
+library(pROC)
+library(kableExtra)
 
+# Set a seed, split into train/test, fit, predict on test, evaluate.
+# Stratified 70/30 train/test split
+set.seed(219)
+
+x           <- stratified(air_analytic, "unhealthy", 0.7, keep.rownames = TRUE)
+train_set   <- x %>% dplyr::select(-rn)   # Remove row numbers
+train_index <- as.numeric(x$rn)
+test_set    <- air_analytic[-train_index, ]
+
+# 1) Train using logistic regression model 
+# fit model
+# Q. should we include the other weather variables that weren't included in the part 6 model? (temp, dewp)
+model_LR <- glm(unhealthy ~ temp + dewp + wspm + dryness + rain_any + wind_dir + season + station, data = train_set, family = "binomial")
+# make predictions
+prob_unhealthy <- predict(model_LR, newdata = test_set, type = "response")
+test_set$prob_unhealthy_LR  <- prob_unhealthy
+
+# select optimal threshold using Youden's J 
+roc_LR <- roc(test_set$unhealthy, test_set$prob_unhealthy_LR)
+optimal_LRthreshold_youden <- coords(roc_LR, "best", ret = "threshold")    # Youden's J
+optimal_LRthreshold_youden
+
+# classify using chosen threshold (0.46): 
+test_set$pred_label_LR      <- ifelse(test_set$prob_unhealthy_LR >= 0.46, 1, 0)
+test_set$pred_label_text_LR <- ifelse(test_set$prob_unhealthy_LR >= 0.46, "Yes", "No")
+
+# save confusion matrix
+cm_LR <- confusionMatrix(data      = as.factor(test_set$pred_label_text_LR),
+                reference = test_set$unhealthy,
+                positive  = "Yes")
+
+
+# 2) Train using Naive Bayes model
+# Fit model
+model_NB <- naiveBayes(unhealthy ~ temp + dewp + wspm + dryness + rain_any + wind_dir + season + station, data = train_set)
+
+# Make predictions
+p_hat_nb <- predict(model_NB, test_set, type = "raw")[, 2]
+y_hat_nb <- predict(model_NB, test_set)
+test_set$prob_unhealthy_NB  <- p_hat_nb
+
+# select optimal threshold using Youden's J 
+roc_NB <- roc(test_set$unhealthy, test_set$prob_unhealthy_NB)
+optimal_NBthreshold_youden <- coords(roc_NB, "best", ret = "threshold")    # Youden's J
+optimal_NBthreshold_youden
+
+# classify using chosen threshold (0.5): 
+test_set$pred_label_NB      <- ifelse(test_set$prob_unhealthy_NB >= 0.5, 1, 0)
+test_set$pred_label_text_NB <- ifelse(test_set$prob_unhealthy_NB >= 0.5, "Yes", "No")
+
+# save confusion matrix
+cm_NB <- confusionMatrix(data = as.factor(test_set$pred_label_text_NB),
+                reference = test_set$unhealthy,
+                positive  = "Yes")
+
+# plot ROC for each
+ggroc(list("Logistic regression" = roc_LR,
+           "Naive Bayes" = roc_NB)) +    # The ROC curve, labeled for the legend
+  geom_segment(aes(x = 1, xend = 0, y = 0, yend = 1),   # Diagonal reference line (random guessing)
+               color    = "black",
+               linetype = "dashed") +
+  theme_minimal() + 
+  theme(legend.title = element_blank()) +           # Remove the legend title
+  ylab("Sensitivity") +
+  xlab("Specificity") 
+  
+
+auc(roc_LR)   # Area under the ROC curve
+auc(roc_NB)
+
+# ---- Helper: pull the main metrics out of a confusionMatrix() object ----
+get_metrics <- function(cm, model_name) {
+  tibble(Model               = model_name,
+         Accuracy            = cm$overall[["Accuracy"]],
+         Sensitivity         = cm$byClass[["Sensitivity"]],
+         Specificity         = cm$byClass[["Specificity"]],
+         `PPV`               = cm$byClass[["Pos Pred Value"]],
+         `NPV`               = cm$byClass[["Neg Pred Value"]],
+         `Balanced Accuracy` = cm$byClass[["Balanced Accuracy"]])
+}
+
+# Metrics for the two models above
+comparison <- bind_rows(get_metrics(cm_LR, "Logistic regression"),
+                        get_metrics(cm_NB, "Naive Bayes")) %>%
+  mutate(AUC = c(as.numeric(auc(roc_LR)), as.numeric(auc(roc_NB))))
+
+kable(comparison)
 ```
 
 **Your answer:**
 
->
+> 
 
 ### Question 7.2 — Regression: how high is PM~2.5~? (8 points)
 
