@@ -900,8 +900,28 @@ b) Compare which stations bear the **most** unhealthy days.
 c) If an advisory system worked less well for the hardest-hit neighborhoods, the people most exposed would be the least protected. What would you check before the director relies on this model city-wide? (This is the idea of **environmental justice**.) Explain in 2-4 plain language sentences. 
 
 ```{r q8}
-# Your code here
+# create a variable for correctly classified
+test_set$correct_class <- ifelse(test_set$pred_LR == test_set$unhealthy,1,0)
 
+# a) create table comparing the % of unhealthy days correctly classified across stations
+table8a <- test_set %>% 
+  filter(unhealthy == "Yes") %>%
+  group_by(station) %>%
+  summarise(`Unhealthy days (n)` = n(),
+            `Correctly flagged (n)` = sum(correct_class),
+            `Correctly flagged (%)` = round(100*mean(correct_class),1)) %>%
+  arrange(desc(`Correctly flagged (%)`))
+
+kable(table8a)
+
+# b) which stations have the highest number of unhealthy days?
+table8b <- test_set %>% 
+  filter(unhealthy == "Yes") %>%
+  group_by(station) %>%
+  summarise(`Unhealthy days (n)` = n()) %>%
+  arrange(desc(`Unhealthy days (n)`))
+
+kable(table8b)
 ```
 
 >
