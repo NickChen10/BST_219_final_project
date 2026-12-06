@@ -747,20 +747,25 @@ nrow(test_set)/nrow(air_analytic) # should be 0.3
 prop.table(table(train_set$unhealthy)) %>% round(3)   # Outcome proportions: training
 prop.table(table(test_set$unhealthy))  %>% round(3)   # Outcome proportions: test (should match)
 
+###################################
 # 1) Train using logistic regression model 
+###################################
 # fit model
-# Q. should we include the other weather variables that weren't included in the part 6 model? (temp, dewp)
 model_LR <- glm(unhealthy ~ wspm + dryness + rain_any + wind_dir + season + station, data = train_set, family = "binomial")
-# make predictions
-prob_unhealthy <- predict(model_LR, newdata = test_set, type = "response")
-test_set$prob_unhealthy_LR  <- prob_unhealthy
 
-# select optimal threshold using Youden's J 
-roc_LR <- roc(test_set$unhealthy, test_set$prob_unhealthy_LR)
-optimal_LRthreshold_youden <- coords(roc_LR, "best", ret = "threshold")$threshold    # Youden's J
+# make predictions in test set
+test_set$prob_unhealthy_LR <- predict(model_LR, newdata = test_set, type = "response")
+
+# select optimal threshold using Youden's J
+# predict probabilities in the training set
+train_set$prob_unhealthy_LR <- predict(model_LR, newdata = train_set, type = "response")
+# generate ROC curve in training set
+roc_LR_train <- roc(train_set$unhealthy, train_set$prob_unhealthy_LR)
+# select optimal threshold using Youden's J (balance sensitivity and specificity)
+optimal_LRthreshold_youden <- coords(roc_LR_train, "best", ret = "threshold")$threshold    # Youden's J
 optimal_LRthreshold_youden
 
-# classify using chosen threshold: 
+# classify test set using chosen threshold: 
 test_set$pred_LR <- ifelse(test_set$prob_unhealthy_LR >= optimal_LRthreshold_youden, "Yes", "No")
 
 # save confusion matrix
@@ -768,21 +773,24 @@ cm_LR <- confusionMatrix(data = as.factor(test_set$pred_LR),
                 reference = test_set$unhealthy,
                 positive  = "Yes")
 
-
+###################################
 # 2) Train using Naive Bayes model
+###################################
 # Fit model
 model_NB <- naiveBayes(unhealthy ~ wspm + dryness + rain_any + wind_dir + season + station, data = train_set)
 
-# Make predictions
-p_hat_nb <- predict(model_NB, test_set, type = "raw")[, 2]
-test_set$prob_unhealthy_NB  <- p_hat_nb
+# Make predictions in test set
+test_set$prob_unhealthy_NB <- predict(model_NB, test_set, type = "raw")[, 2]
 
-# select optimal threshold using Youden's J 
-roc_NB <- roc(test_set$unhealthy, test_set$prob_unhealthy_NB)
-optimal_NBthreshold_youden <- coords(roc_NB, "best", ret = "threshold")$threshold    # Youden's J
+# select optimal threshold using Youden's J in training set
+# predict probabilities in the training set
+train_set$prob_unhealthy_NB <- predict(model_NB, train_set, type = "raw")[, 2]
+# generate ROC in training set
+roc_NB_train <- roc(train_set$unhealthy, train_set$prob_unhealthy_NB)
+optimal_NBthreshold_youden <- coords(roc_NB_train, "best", ret = "threshold")$threshold    # Youden's J
 optimal_NBthreshold_youden
 
-# classify using chosen threshold: 
+# classify test set using chosen threshold: 
 test_set$pred_NB <- ifelse(test_set$prob_unhealthy_NB >= optimal_NBthreshold_youden, "Yes", "No")
 
 # save confusion matrix
@@ -790,7 +798,10 @@ cm_NB <- confusionMatrix(data = as.factor(test_set$pred_NB),
                 reference = test_set$unhealthy,
                 positive  = "Yes")
 
+###################################
 # 3) Train using KNN
+###################################
+
 # 5-fold cross-validation on the training set
 cv5 <- trainControl(method          = "cv",
                     number          = 5,
@@ -812,16 +823,18 @@ knn_cv <- train(unhealthy ~ wspm + dryness + rain_any + wind_dir + season + stat
 knn_cv            # CV results for every k
 knn_cv$bestTune   # the chosen k
 
-# generate predicted probabilities from KNN
-p_hat_knn <- predict(knn_cv, newdata = test_set, type = "prob")[, "Yes"]
-test_set$p_hat_knn <- p_hat_knn
+# generate predicted probabilities from KNN in test set
+test_set$p_hat_knn <- predict(knn_cv, newdata = test_set, type = "prob")[, "Yes"]
 
 # select optimal threshold using Youden's J 
-roc_KNN <- roc(test_set$unhealthy, test_set$p_hat_knn)
-optimal_KNNthreshold_youden <- coords(roc_KNN, "best", ret = "threshold")$threshold    # Youden's J
+# predict probabilities in training set
+train_set$p_hat_knn <- predict(knn_cv, newdata = train_set, type = "prob")[, "Yes"]
+# generate ROC curve in training set
+roc_KNN_train <- roc(train_set$unhealthy, train_set$p_hat_knn)
+optimal_KNNthreshold_youden <- coords(roc_KNN_train, "best", ret = "threshold")$threshold    # Youden's J
 optimal_KNNthreshold_youden
 
-# classify using chosen threshold (0.39): 
+# classify test set using chosen threshold: 
 y_hat_knn <- factor(ifelse(test_set$p_hat_knn >= optimal_KNNthreshold_youden, "Yes", "No"),
                     levels = c("No", "Yes"))
 
@@ -829,7 +842,16 @@ y_hat_knn <- factor(ifelse(test_set$p_hat_knn >= optimal_KNNthreshold_youden, "Y
 cm_knn <- confusionMatrix(y_hat_knn, test_set$unhealthy, positive = "Yes")
 cm_knn
 
+###########################################
 # plot ROC for each method on the same plot
+###########################################
+
+# generate ROC curves in test set
+roc_LR <- roc(test_set$unhealthy, test_set$prob_unhealthy_LR)
+roc_NB <- roc(test_set$unhealthy, test_set$prob_unhealthy_NB)
+roc_KNN <- roc(test_set$unhealthy, test_set$p_hat_knn)
+
+# plot
 ggroc(list("Logistic regression" = roc_LR,
            "Naive Bayes" = roc_NB,
            "K-Nearest neighbor" = roc_KNN)) +    # The ROC curve, labeled for the legend
@@ -870,9 +892,9 @@ kable(comparison)
 
 > We implemented three classification methods to predict unhealthy air quality days (PM~2.5~>75 µg/m³), using weather, season, and station. Logistic regression performed best, but K-nearest neighbor (KNN) achieved similar results. Naive Bayes was less accurate. The ROC curves show all the possible binary diagnostic tests we could use with the continuous prediction scores each method output. There is a tradeoff between greater sensitivity (ability to accurately classify unhealthy days as unhealthy) and greater specificity (ability to classify healthy days as healthy). An unhealthy day that is missed by the prediction algorithm (false negative)  will mean we fail to warn the public about a potential bad air quality day. A healthy day that is misclassified means we flag bad air quality when it is not necessary. The top left corner of the ROC plot would be a perfect prediction algorithm that classifies every day accurately as healthy or unhealthy, so the best prediction would get us closer to this. The curves for logistic regression and KNN lie close together and above Naive Bayes. Logistic regression had the highest area under the curve (0.83), followed by KNN (0.81) and Naive Bayes (0.75). 
 
-> In practice, we will choose one cut-point to implement a prediction algorithm. To compare these methods, we selected the cut-point for each method that would balance sensitivity and specificity. The logistic regression model correctly classified 75% of station-days (vs. 74% for KNN and 67% for Naive Bayes). At the optimal threshold chosen, the Naive Bayes model had the highest sensitivity (79% vs. 73% for logistic regression and 74% for KNN) and the lowest specificity (58% vs. 77% for logistic regression and 74% for KNN). 
+> In practice, we will choose one cut-point to implement a prediction algorithm. To compare these methods, we selected the cut-point for each method that would balance sensitivity and specificity in the training data set. The logistic regression model correctly classified 75% of station-days (vs. 74% for KNN and 67% for Naive Bayes). At the optimal threshold chosen, the Naive Bayes model had the highest sensitivity (77% vs. 73% for logistic regression and 74% for KNN) and the lowest specificity (60% vs. 77% for logistic regression and 73% for KNN). 
 
-> Regardless of which model we use, 81% of station-days predicted to be healthy days truly had a PM~2.5~≤75 µg/m³. Using a logistic regression model with the optimal threshold, 68% of station-days classified as unhealthy had a PM~2.5~>75 µg/m³ (vs. 65% for KNN and 58% for Naive Bayes). 
+> Regardless of which model we use, 80-81% of station-days predicted to be healthy days truly had a PM~2.5~≤75 µg/m³. Using a logistic regression model with the optimal threshold, 68% of station-days classified as unhealthy had a PM~2.5~>75 µg/m³ (vs. 65% for KNN and 56% for Naive Bayes). 
 
 ### Question 7.2 — Regression: how high is PM~2.5~? (8 points)
 
@@ -922,9 +944,18 @@ table8b <- test_set %>%
   arrange(desc(`Unhealthy days (n)`))
 
 kable(table8b)
+
+# c) is there a correlation between the stations with the most unhealthy days 
+# and the % of unhealthy days correctly classified? 
+ggplot(data = table8a, aes(x = `Unhealthy days (n)`, y = `Correctly flagged (%)`)) + geom_point() + geom_smooth(method = lm) + theme_minimal()
 ```
 
->
+> a) The number of unhealthy days correctly classified by the algorithm varied by station, ranging from 60% in Huairou and Dingling to 84% in Dongsi. 
+
+> b) The number of unhealthy days ranged from 135 in the least-affected station to 200 in the most affected station. The highest number of unhealthy days were experienced in Wanliu (200 days), Nongzhanguan (197 days), and Aotizhongxin (194 days).
+
+> c) To ensure that the model does not perform more poorly in the hardest-hit neighborhoods, we checked whether there is a correlation between the number of unhealthy days and the percent of correctly classified unhealthy days. There does not apear to be a strong relationship between the number of unhealthy days and the percent correctly classfied. If anything, the proporiton correctly classified appears slightly higher in stations that had a larger number of unhealthy days. 
+
 
 # Part 9: Memo to the Director (10 points)
 
