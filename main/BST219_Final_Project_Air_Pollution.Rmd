@@ -762,7 +762,7 @@ train_set$prob_unhealthy_LR <- predict(model_LR, newdata = train_set, type = "re
 # generate ROC curve in training set
 roc_LR_train <- roc(train_set$unhealthy, train_set$prob_unhealthy_LR)
 # select optimal threshold using Youden's J (balance sensitivity and specificity)
-optimal_LRthreshold_youden <- coords(roc_LR_train, "best", ret = "threshold")$threshold    # Youden's J
+optimal_LRthreshold_youden <- coords(roc_LR_train, "best", ret = "threshold")$threshold[1]    # Youden's J
 optimal_LRthreshold_youden
 
 # classify test set using chosen threshold: 
@@ -787,7 +787,7 @@ test_set$prob_unhealthy_NB <- predict(model_NB, test_set, type = "raw")[, 2]
 train_set$prob_unhealthy_NB <- predict(model_NB, train_set, type = "raw")[, 2]
 # generate ROC in training set
 roc_NB_train <- roc(train_set$unhealthy, train_set$prob_unhealthy_NB)
-optimal_NBthreshold_youden <- coords(roc_NB_train, "best", ret = "threshold")$threshold    # Youden's J
+optimal_NBthreshold_youden <- coords(roc_NB_train, "best", ret = "threshold")$threshold[1]    # Youden's J
 optimal_NBthreshold_youden
 
 # classify test set using chosen threshold: 
@@ -831,7 +831,7 @@ test_set$p_hat_knn <- predict(knn_cv, newdata = test_set, type = "prob")[, "Yes"
 train_set$p_hat_knn <- predict(knn_cv, newdata = train_set, type = "prob")[, "Yes"]
 # generate ROC curve in training set
 roc_KNN_train <- roc(train_set$unhealthy, train_set$p_hat_knn)
-optimal_KNNthreshold_youden <- coords(roc_KNN_train, "best", ret = "threshold")$threshold    # Youden's J
+optimal_KNNthreshold_youden <- coords(roc_KNN_train, "best", ret = "threshold")$threshold[1]    # Youden's J
 optimal_KNNthreshold_youden
 
 # classify test set using chosen threshold: 
@@ -861,7 +861,8 @@ ggroc(list("Logistic regression" = roc_LR,
   theme_minimal() + 
   theme(legend.title = element_blank()) +           # Remove the legend title
   ylab("Sensitivity") +
-  xlab("Specificity") 
+  xlab("Specificity") + 
+  ggtitle("ROC curves for predicting unhealthy days (test set)")
   
 
 auc(roc_LR)   # Area under the ROC curve
@@ -896,6 +897,8 @@ kable(comparison)
 
 > Regardless of which model we use, 80-81% of station-days predicted to be healthy days truly had a PM~2.5~≤75 µg/m³. Using a logistic regression model with the optimal threshold, 68% of station-days classified as unhealthy had a PM~2.5~>75 µg/m³ (vs. 65% for KNN and 56% for Naive Bayes). 
 
+> The logistic regression model has the best accuracy, positive predictive value, and negative predictive value, making it the best choice of the three. It is also simple to implement and explain. 
+
 ### Question 7.2 — Regression: how high is PM~2.5~? (8 points)
 
 a) Train **at least two** machine-learning regression models for `pm25` (or `log(pm25)`).
@@ -925,11 +928,11 @@ c) If an advisory system worked less well for the hardest-hit neighborhoods, the
 # create a variable for correctly classified
 test_set$correct_class <- ifelse(test_set$pred_LR == test_set$unhealthy,1,0)
 
-# a) create table comparing the % of unhealthy days correctly classified across stations
+# a) create table comparing the % of unhealthy days correctly classified across stations in the test set
 table8a <- test_set %>% 
   filter(unhealthy == "Yes") %>%
   group_by(station) %>%
-  summarise(`Unhealthy days (n)` = n(),
+  summarise(`Unhealthy days in test set (n)` = n(),
             `Correctly flagged (n)` = sum(correct_class),
             `Correctly flagged (%)` = round(100*mean(correct_class),1)) %>%
   arrange(desc(`Correctly flagged (%)`))
@@ -937,25 +940,33 @@ table8a <- test_set %>%
 kable(table8a)
 
 # b) which stations have the highest number of unhealthy days?
-table8b <- test_set %>% 
-  filter(unhealthy == "Yes") %>%
+# we will look at all the data for this question
+table8b <- air_analytic %>% 
   group_by(station) %>%
-  summarise(`Unhealthy days (n)` = n()) %>%
+  summarise(`Days observed (n)` = n(),
+            `Unhealthy days (n)` = sum(unhealthy == "Yes"),
+            `Unhealthy days (%)` = round(100*mean(unhealthy == "Yes"),1)) %>%
   arrange(desc(`Unhealthy days (n)`))
 
 kable(table8b)
 
-# c) is there a correlation between the stations with the most unhealthy days 
-# and the % of unhealthy days correctly classified? 
-ggplot(data = table8a, aes(x = `Unhealthy days (n)`, y = `Correctly flagged (%)`)) + geom_point() + geom_smooth(method = lm) + theme_minimal()
+# c) is there a correlation between the stations with the most unhealthy days (8b)
+# and the % of unhealthy days correctly classified (8a)? 
+
+plot8cdata <- left_join(table8a, table8b, by = "station")
+
+ggplot(data = plot8cdata, aes(x = `Unhealthy days (n)`, y = `Correctly flagged (%)`)) + geom_point() + geom_smooth(method = lm) + theme_minimal() + 
+  labs(x = "Unhealthy days at station (n)",
+       y = "Unhealthy days correctly flagged (%)",
+       title = "Relationship between the number of unhealthy days and the\nproportion correctly classified by logistic regression algorithm")
+
 ```
 
-> a) The number of unhealthy days correctly classified by the algorithm varied by station, ranging from 60% in Huairou and Dingling to 84% in Dongsi. 
+> a) The proportion of unhealthy days correctly classified by the algorithm (in the test set) varied by station, ranging from 60% in Huairou and Dingling to 84% in Dongsi. 
 
-> b) The number of unhealthy days ranged from 135 in the least-affected station to 200 in the most affected station. The highest number of unhealthy days were experienced in Wanliu (200 days), Nongzhanguan (197 days), and Aotizhongxin (194 days).
+> b) The number of unhealthy days ranged from 452 in the least-affected station to 620 in the most affected station. The highest number of unhealthy days were experienced in Dongsi and Wanliu (620 days), Gucheng (615 days), and Guanyuan (612 days). 
 
-> c) To ensure that the model does not perform more poorly in the hardest-hit neighborhoods, we checked whether there is a correlation between the number of unhealthy days and the percent of correctly classified unhealthy days. There does not apear to be a strong relationship between the number of unhealthy days and the percent correctly classfied. If anything, the proporiton correctly classified appears slightly higher in stations that had a larger number of unhealthy days. 
-
+> c) To ensure that the model does not perform more poorly in the hardest-hit neighborhoods, we checked whether there is a correlation between the number of unhealthy days and the percent of correctly classified unhealthy days. The plot above shows that the model performs worst in stations with a low number of unhealthy days. Most stations had a high number of unhealthy days, and there is considerable variation in the proportion correctly identified by station, but it is comforting that the model is not systematically performing more poorly in hardest-hit neighborhoods. We may also want to compare how often the model raises false alarms across stations and whether a station-specific cutoff is waranted. 
 
 # Part 9: Memo to the Director (10 points)
 
@@ -978,7 +989,9 @@ Describe any use of generative AI tools in this project: **which tool(s)**, **wh
 
 **Your answer:**
 
->
+> We used Claude to check and debug our code. 
+
+> Anthropic. Claude. Accessed December 2026. https://claude.ai
 
 ---
 
