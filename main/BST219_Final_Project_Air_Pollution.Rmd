@@ -426,12 +426,12 @@ missing_pm25_by_station
 
 **Your answer:**
 
-PART B: The variables pm25 and unhealthy both have the same value and the most missing data (368 missing values each or 2.1%), though unhealthy is missing on the same station-days as pm25 because it is derived from pm25.
+> PART B: The variables pm25 and unhealthy both have the same value and the most missing data (368 missing values each or 2.1%), though unhealthy is missing on the same station-days as pm25 because it is derived from pm25.
 
-PART C: Reporting the number of missing pm25 values by station:
+> PART C: Reporting the number of missing pm25 values by station:
 Aotizhongxin 38; Changping 29; Dingling 31; Dongsi 33; Guanyuan 24; Gucheng 27; Huairou 41; Nongzhanguan 26; Shunyi 38; Tiantan 36; Wanliu 12; Wanshouxigong 33
 
-PART D: Huairou has the most missing pm25 days (41) and Wanliu has the fewest (12)
+> PART D: Huairou has the most missing pm25 days (41) and Wanliu has the fewest (12).
 
 ### Question 3.2 (4 points)
 
@@ -469,14 +469,12 @@ mean(air_analytic$pm25, na.rm = TRUE)
 
 **Your answer:**
 
-PART A: Considering that the station with the most missing values was Huairou with 41 missing days (2.8%), or about 2.1% missingness total (368 missing out of 17,532), I chose to drop the days with missing PM2.5 readings to do a complete-case analysis. Filling gaps with each station's median would likely label most filled-in days "not unhealthy," as more than half of all days in every season were below the 75 µg/m³ line when referring back to part 2.3. Moreover, imputing with the median would add hundreds of identical, artificial readings, making the air look more uniform than in reality. However, the drawback of dropping days is that if the missing days differ from the recorded ones, for example if monitors tend to fail in foggy or very polluted conditions, the complete-case results describe the recorded days better than all days.
+> a) Considering that the station with the most missing values was Huairou with 41 missing days (2.8%), or about 2.1% missingness total (368 missing out of 17,532), I chose to drop the days with missing PM2.5 readings to do a complete-case analysis. Filling gaps with each station's median would likely label most filled-in days "not unhealthy," as more than half of all days in every season were below the 75 µg/m³ line when referring back to part 2.3. Moreover, imputing with the median would add hundreds of identical, artificial readings, making the air look more uniform than in reality. However, the drawback of dropping days is that if the missing days differ from the recorded ones, for example if monitors tend to fail in foggy or very polluted conditions, the complete-case results describe the recorded days better than all days.
 
-PART B: Before dropping missing values, there were 17,532 rows and the mean PM2.5 was 80 µg/m³. After handling missing values, there are 17,164 rows and the mean PM2.5 is 80 µg/m³.
+> b) Before dropping missing values, there were 17,532 rows and the mean PM2.5 was 80 µg/m³. After handling missing values, there are 17,164 rows and the mean PM2.5 is 80 µg/m³.
 
-PART C: I believe MNAR (NMAR in our lecture) is the most plausible mechanism (a pattern to the missingness, but it isn't due to any observed data, but is attributed to the missing value itself). In this case, missing data could occur on days with extremely heavy pollution (high PM2.5 values) that overwhelm the monitor. A [2026 news report](https://www.bbc.com/news/articles/c30rkwpxdx50o) on Delhi's Diwali pollution found that many missing hourly readings occurred when concentrations approached the instruments' upper limit of 1,000 µg/m³, which our data's maximum reading of 999 µg/m³ is consistent with (as discussed in part 1.2). Weather could also cause outages, which would suggest MAR, but research on [humidity](https://link.springer.com/article/10.4209/aaqr.220195) and [fog](https://zenodo.org/records/10793534) mostly describes it distorting readings, not erasing them, and reference-grade monitors typically dry incoming air. Moreover, given that imputation is usually not recommended for NMAR, this further supports my decision to drop the missing days. Considering that only about 2% of days are missing, dropping them should have limited effect, but conclusions about the very worst pollution days should be interpreted with caution.
+> c) I believe MNAR (NMAR in our lecture) is the most plausible mechanism (a pattern to the missingness, but it isn't due to any observed data, but is attributed to the missing value itself). In this case, missing data could occur on days with extremely heavy pollution (high PM2.5 values) that overwhelm the monitor. A [2026 news report](https://www.bbc.com/news/articles/c30rkwpxdx50o) on Delhi's Diwali pollution found that many missing hourly readings occurred when concentrations approached the instruments' upper limit of 1,000 µg/m³, which our data's maximum reading of 999 µg/m³ is consistent with (as discussed in part 1.2). Weather could also cause outages, which would suggest MAR, but research on [humidity](https://link.springer.com/article/10.4209/aaqr.220195) and [fog](https://zenodo.org/records/10793534) mostly describes it distorting readings, not erasing them, and reference-grade monitors typically dry incoming air. Moreover, given that imputation is usually not recommended for NMAR, this further supports my decision to drop the missing days. Considering that only about 2% of days are missing, dropping them should have limited effect, but conclusions about the very worst pollution days should be interpreted with caution.
 
-
->
 
 # Part 4: Summary Statistics and Table 1 (10 points)
 
@@ -503,11 +501,9 @@ pm25_by_season
 
 **Your answer:**
 
-PART B: Winter has the highest PM2.5 with a mean of 95 µg/m³ and median of 65 µg/m³.
+> b) Winter has the highest PM2.5 with a mean of 95 µg/m³ and median of 65 µg/m³.
 
-PART C: Considering the mean is higher than the median in every season, this indicates that the distribution is right-skewed, so there are more higher values of PM2.5 that pulls the average upward. Therefore, with a skewed distribution, it would be more appropriate to report the median and IQR. So for a typical day, I would report the median.
-
->
+> c) Considering the mean is higher than the median in every season, this indicates that the distribution is right-skewed, so there are more higher values of PM2.5 that pulls the average upward. Therefore, with a skewed distribution, it would be more appropriate to report the median and IQR. So for a typical day, I would report the median.
 
 ### Question 4.2 (6 points)
 
@@ -557,14 +553,12 @@ options(digits = 2)
 kableone(t1, nonnormal = nonNormalVars)
 ```
 
-
 **Your answer:**
 
-PART B: Two clear differences are wind (wspm) and dryness/humidity. Unhealthy days had slower wind speeds, with a median wind speed of 1.32 m/s vs. 1.73 m/s on healthy days. Unhealthy days also had more humid air, as the median "dryness" (gap between temperature and dew point) was 7.4 degrees C vs. 13.0 degrees C (a smaller gap indicating more moisture). One possible explanation for unhealthy days having slower wind speeds could be that wind helps disperse pollutants and move them out of an area, therefore on "calm" days, pollution is more likely to stay and build up [(source)](https://www.iqair.com/newsroom/wind-weather-air-pollution). Furthermore, humid air has also been described to trap pollutants close to the ground and reduce air circulation [(source)](https://airly.org/en/how-does-humidity-affect-air-quality-all-you-need-to-know/), which also raises pollutant concentrations and could be an explanation for higher humidity/less dryness in unhealthy days.
+> b) Two clear differences are wind (wspm) and dryness/humidity. Unhealthy days had slower wind speeds, with a median wind speed of 1.32 m/s vs. 1.73 m/s on healthy days. Unhealthy days also had more humid air, as the median "dryness" (gap between temperature and dew point) was 7.4 degrees C vs. 13.0 degrees C (a smaller gap indicating more moisture). One possible explanation for unhealthy days having slower wind speeds could be that wind helps disperse pollutants and move them out of an area, therefore on "calm" days, pollution is more likely to stay and build up [(source)](https://www.iqair.com/newsroom/wind-weather-air-pollution). Furthermore, humid air has also been described to trap pollutants close to the ground and reduce air circulation [(source)](https://airly.org/en/how-does-humidity-affect-air-quality-all-you-need-to-know/), which also raises pollutant concentrations and could be an explanation for higher humidity/less dryness in unhealthy days.
 
-PART C: A typical unhealthy day has low winds and high humidity.
+> c) A typical unhealthy day has low winds and high humidity.
 
->
 
 # Part 5: Data Visualization (12 points)
 
@@ -606,9 +600,9 @@ pm25_monthly %>%
 ```
 
 **Your answer:**
-a) Monthly average PM2.5 concentrations in Beijing tend to be higher in winter, peaking at 149 µg/m³ in December 2015, with 23 of 48 months (48%) exceeding the 75 µg/m³ reference level.
+> a) Monthly average PM2.5 concentrations in Beijing tend to be higher in winter, peaking at 149 µg/m³ in December 2015, with 23 of 48 months (48%) exceeding the 75 µg/m³ reference level.
 
-b) A line plot with points was used to show changes over time and highlight seasonal patterns. The dashed horizontal line at 75 µg/m³ provides a clear reference for comparing pollution levels across months.
+> b) A line plot with points was used to show changes over time and highlight seasonal patterns. The dashed horizontal line at 75 µg/m³ provides a clear reference for comparing pollution levels across months.
 
 ### Question 5.2 — Differences across stations (4 points)
 
@@ -633,9 +627,9 @@ air_analytic %>%
 ```
 
 **Your answer:**
-a) Dingling, Huairou, and Changping have lower median daily PM2.5 concentrations (46–53 µg/m³) than the other nine stations (60–66 µg/m³), although all 12 stations experience days with concentrations exceeding 400 µg/m³.
+> a) Dingling, Huairou, and Changping have lower median daily PM2.5 concentrations (46–53 µg/m³) than the other nine stations (60–66 µg/m³), although all 12 stations experience days with concentrations exceeding 400 µg/m³.
 
-b) Boxplots were used to compare the median, variability, and extreme values of daily PM2.5 across stations. Ordering the stations by median makes it easier to identify differences in typical pollution levels.
+> b) Boxplots were used to compare the median, variability, and extreme values of daily PM2.5 across stations. Ordering the stations by median makes it easier to identify differences in typical pollution levels.
 
 ### Question 5.3 — Wind and PM~2.5~ (4 points)
 
@@ -654,9 +648,9 @@ ggplot(air_analytic, aes(x = wspm, y = pm25)) +
 
 **Your answer:**
 
-a) The highest daily PM2.5 concentrations tend to occur on days with low wind speeds, particularly in winter and fall, while the relationship between wind speed and PM2.5 is less pronounced in summer.
+> a) The highest daily PM2.5 concentrations tend to occur on days with low wind speeds, particularly in winter and fall, while the relationship between wind speed and PM2.5 is less pronounced in summer.
 
-b) A scatterplot was used to show the relationship between wind speed and PM2.5, with separate panels to compare patterns across seasons. Transparency was used to reduce overplotting and make the distribution of observations easier to see.
+> b) A scatterplot was used to show the relationship between wind speed and PM2.5, with separate panels to compare patterns across seasons. Transparency was used to reduce overplotting and make the distribution of observations easier to see.
 
 # Part 6: Linear Regression — PM~2.5~ (12 points)
 
@@ -708,11 +702,11 @@ summary(lm_full)$adj.r.squared
 
 **Your answer:**
 
-b) A 1 m/s higher daily wind speed is associated with approximately 23.0% lower PM2.5 concentrations, holding all other variables constant.
+> b) A 1 m/s higher daily wind speed is associated with approximately 23.0% lower PM2.5 concentrations, holding all other variables constant.
 
-c) Daily PM2.5 concentrations are approximately 58.4% lower in summer than in spring (the reference group), holding all other variables constant.
+> c) Daily PM2.5 concentrations are approximately 58.4% lower in summer than in spring (the reference group), holding all other variables constant.
 
-d) The adjusted R² is 0.514, meaning that the model explains approximately 51.4% of the variation in log-transformed daily PM2.5 concentrations, accounting for the number of predictors included in the model.
+> d) The adjusted R² is 0.514, meaning that the model explains approximately 51.4% of the variation in log-transformed daily PM2.5 concentrations, accounting for the number of predictors included in the model.
 
 # Part 7: Machine Learning — Regression & Classification (18 points)
 
@@ -763,15 +757,14 @@ test_set$prob_unhealthy_LR  <- prob_unhealthy
 
 # select optimal threshold using Youden's J 
 roc_LR <- roc(test_set$unhealthy, test_set$prob_unhealthy_LR)
-optimal_LRthreshold_youden <- coords(roc_LR, "best", ret = "threshold")    # Youden's J
+optimal_LRthreshold_youden <- coords(roc_LR, "best", ret = "threshold")$threshold    # Youden's J
 optimal_LRthreshold_youden
 
-# classify using chosen threshold (0.46): 
-test_set$pred_label_LR      <- ifelse(test_set$prob_unhealthy_LR >= 0.46, 1, 0)
-test_set$pred_label_text_LR <- ifelse(test_set$prob_unhealthy_LR >= 0.46, "Yes", "No")
+# classify using chosen threshold: 
+test_set$pred_LR <- ifelse(test_set$prob_unhealthy_LR >= optimal_LRthreshold_youden, "Yes", "No")
 
 # save confusion matrix
-cm_LR <- confusionMatrix(data      = as.factor(test_set$pred_label_text_LR),
+cm_LR <- confusionMatrix(data = as.factor(test_set$pred_LR),
                 reference = test_set$unhealthy,
                 positive  = "Yes")
 
@@ -786,15 +779,14 @@ test_set$prob_unhealthy_NB  <- p_hat_nb
 
 # select optimal threshold using Youden's J 
 roc_NB <- roc(test_set$unhealthy, test_set$prob_unhealthy_NB)
-optimal_NBthreshold_youden <- coords(roc_NB, "best", ret = "threshold")    # Youden's J
+optimal_NBthreshold_youden <- coords(roc_NB, "best", ret = "threshold")$threshold    # Youden's J
 optimal_NBthreshold_youden
 
 # classify using chosen threshold: 
-test_set$pred_label_NB      <- ifelse(test_set$prob_unhealthy_NB >= optimal_NBthreshold_youden, 1, 0)
-test_set$pred_label_text_NB <- ifelse(test_set$prob_unhealthy_NB >= optimal_NBthreshold_youden, "Yes", "No")
+test_set$pred_NB <- ifelse(test_set$prob_unhealthy_NB >= optimal_NBthreshold_youden, "Yes", "No")
 
 # save confusion matrix
-cm_NB <- confusionMatrix(data = as.factor(test_set$pred_label_text_NB),
+cm_NB <- confusionMatrix(data = as.factor(test_set$pred_NB),
                 reference = test_set$unhealthy,
                 positive  = "Yes")
 
@@ -826,22 +818,18 @@ test_set$p_hat_knn <- p_hat_knn
 
 # select optimal threshold using Youden's J 
 roc_KNN <- roc(test_set$unhealthy, test_set$p_hat_knn)
-optimal_KNNthreshold_youden <- coords(roc_KNN, "best", ret = "threshold")    # Youden's J
+optimal_KNNthreshold_youden <- coords(roc_KNN, "best", ret = "threshold")$threshold    # Youden's J
 optimal_KNNthreshold_youden
 
 # classify using chosen threshold (0.39): 
-y_hat_knn <- factor(ifelse(p_hat_knn >= optimal_KNNthreshold_youden, "Yes", "No"),
+y_hat_knn <- factor(ifelse(test_set$p_hat_knn >= optimal_KNNthreshold_youden, "Yes", "No"),
                     levels = c("No", "Yes"))
 
 # Confusion matrix
 cm_knn <- confusionMatrix(y_hat_knn, test_set$unhealthy, positive = "Yes")
 cm_knn
 
-
-
-
-
-# plot ROC for each
+# plot ROC for each method on the same plot
 ggroc(list("Logistic regression" = roc_LR,
            "Naive Bayes" = roc_NB,
            "K-Nearest neighbor" = roc_KNN)) +    # The ROC curve, labeled for the legend
@@ -880,7 +868,11 @@ kable(comparison)
 
 **Your answer:**
 
-> 
+> We implemented three classification methods to predict unhealthy air quality days (PM~2.5~>75 µg/m³), using weather, season, and station. Logistic regression performed best, but K-nearest neighbor (KNN) achieved similar results. Naive Bayes was less accurate. The ROC curves show all the possible binary diagnostic tests we could use with the continuous prediction scores each method output. There is a tradeoff between greater sensitivity (ability to accurately classify unhealthy days as unhealthy) and greater specificity (ability to classify healthy days as healthy). An unhealthy day that is missed by the prediction algorithm (false negative)  will mean we fail to warn the public about a potential bad air quality day. A healthy day that is misclassified means we flag bad air quality when it is not necessary. The top left corner of the ROC plot would be a perfect prediction algorithm that classifies every day accurately as healthy or unhealthy, so the best prediction would get us closer to this. The curves for logistic regression and KNN lie close together and above Naive Bayes. Logistic regression had the highest area under the curve (0.83), followed by KNN (0.81) and Naive Bayes (0.75). 
+
+> In practice, we will choose one cut-point to implement a prediction algorithm. To compare these methods, we selected the cut-point for each method that would balance sensitivity and specificity. The logistic regression model correctly classified 75% of station-days (vs. 74% for KNN and 67% for Naive Bayes). At the optimal threshold chosen, the Naive Bayes model had the highest sensitivity (79% vs. 73% for logistic regression and 74% for KNN) and the lowest specificity (58% vs. 77% for logistic regression and 74% for KNN). 
+
+> Regardless of which model we use, 81% of station-days predicted to be healthy days truly had a PM~2.5~≤75 µg/m³. Using a logistic regression model with the optimal threshold, 68% of station-days classified as unhealthy had a PM~2.5~>75 µg/m³ (vs. 65% for KNN and 58% for Naive Bayes). 
 
 ### Question 7.2 — Regression: how high is PM~2.5~? (8 points)
 
