@@ -1,7 +1,7 @@
 ---
 title: "Final Project: What Drives Unhealthy Air in Beijing?"
 subtitle: "BST 219 · Core Principles of Data Science · Fall 2026"
-author: "Group members:"
+author: "Group members: Nicholas Chen, Becky Crowder, Felix Humphries, Madeline Ganshert, Yehoon Jo"
 date: "Due: December 15 by 1:00pm ET"
 output:
   html_document:
@@ -391,7 +391,7 @@ pct_table # Print table
 
 **Your answer:**
 
-> Winter had the highest percentage of unhealthy days at a given station, with 45.2% of the days being unhealthy and 54.8% being healthy, while summer had the lowest percentage of unhealthy days, with 34.4% of the days being unhealthy and 65.6% being healthy. Fall and Spring had comparable percentages of unhealthy days, Fall 40.9% and Spring 40.8%, and healthy days, Fall 59.1% and Spring 59.2%. Overall, all of the seasons had more healthy days than unhealthy, however, Winter would be the first season to prioritize for an intervention targeting PM 2.5 levels. 
+> Winter had the highest percentage of unhealthy days at a given station, with 45.2% of the days being unhealthy, while summer had the lowest percentage of unhealthy days, with 34.4% of the days being unhealthy. Fall and Spring had comparable percentages of unhealthy days, Fall 40.9% and Spring 40.8%. Overall, all of the seasons had more healthy days than unhealthy, however, Winter would be the first season to prioritize for an intervention targeting PM 2.5 levels. 
 
 # Part 3: Managing Missing Data (8 points)
 
