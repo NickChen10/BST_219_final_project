@@ -968,7 +968,26 @@ Avoid jargon such as "coefficient," "p-value," "log," "AUC," or variable names. 
 
 **Your memo:**
 
+>To: Director, Environmental Health Bureau  
+From: Harvard data science team  
+Date: December 15, 2026  
+Re: advice on when to issue air-pollution health advisories  
+>  
+>We have analyzed the recorded data you have provided on air-quality and weather readings in Beijing over the past four years. To review, a day is “unhealthy” when its average fine-particle level exceeds 75 µg/m³, China’s national standard.  
+>  
+**Bottom line**: Humid, low-wind winter days are associated with higher levels of pollution. We have created a simple prediction method to predict which days will have unhealthy air, making it a useful early warning, but not a perfect one.   
+>  
+**Our key findings are as follows:**   
+  1. Weather: Low-wind, humid and rain-free days had the most pollution. Every extra 1 meter-per-second stronger breeze was associated with about 23% lower pollution compared with otherwise similar days.    
+  2. Season: Winter was the worst season for pollution with 45% of days being unhealthy.  
+  3. Location: The two areas with the most unhealthy days were Dongsi and Wanliu, both with 620 unhealthy days over the study period (compared with 452 at Dingling, the least affected area).  
+>  
+Based on these statistics, we aimed to create a model that can predict the unhealthy air days. Our best model was able to predict about 3 in 4 (73%) unhealthy days correctly across all stations. This varied by area, rising to 84% in Dongsi or down to 60% in Dingling. Despite this, about 1 in 3 days it flags as unhealthy are actually healthy, and should be considered when using this prediction in putting public advisories out.   
+>  
+**Recommendation**: Issue advisories most readily on calm, damp days, especially in winter and in the most affected areas such as Dongsi and Wanliu, and confirm with live monitor readings close to the time to avoid unnecessary advisories.  
 >
+**Limitation**: About 2% of days had too few readings to use, and we do not know why (equipment problems, power cuts, weather, or something else). We expect little effect on the results, however, a useful next step would be to review the monitoring records for those days.   
+
 
 # Part 10: Generative AI Use Statement (3 points)
 
