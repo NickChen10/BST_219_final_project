@@ -614,9 +614,10 @@ Compare daily PM~2.5~ across the **12 stations** with boxplots, **ordered by med
 # Reorder stations by median PM2.5
 ggplot(air_analytic, aes(x = fct_reorder(station, pm25, .fun = median), y = pm25)) +
   geom_boxplot(fill = "darkred", alpha = 0.5, outlier.size = 0.8) +
+  scale_y_log10() +
   labs(title = "Daily PM2.5 Concentrations Across Beijing Monitoring Stations",
        x = "Monitoring station",
-       y = "Daily PM2.5 (µg/m³)") +
+       y = "Daily PM2.5 (µg/m³, log scale)") +
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
@@ -632,7 +633,7 @@ air_analytic %>%
 
 > a) Dingling, Huairou, and Changping have lower median daily PM2.5 concentrations (46–53 µg/m³) than the other nine stations (60–66 µg/m³), although all 12 stations experience days with concentrations exceeding 400 µg/m³.
 >
-> b) Boxplots were used to compare the median, variability, and extreme values of daily PM2.5 across stations. Ordering the stations by median makes it easier to identify differences in typical pollution levels.
+> b) Boxplots were used to compare the median, variability, and extreme values of daily PM2.5 across stations. Ordering the stations by median and using a logarithmic y-axis make differences in typical pollution levels easier to see despite extreme values.
 
 ### Question 5.3 — Wind and PM~2.5~ (4 points)
 
@@ -643,9 +644,10 @@ Show the relationship between daily **wind speed** and **PM~2.5~**, faceted **by
 ggplot(air_analytic, aes(x = wspm, y = pm25)) +
   geom_point(color = "darkred", alpha = 0.15, size = 0.8) +
   facet_wrap(~ season) +
+  scale_y_log10() +
   labs(title = "Relationship Between Wind Speed and Daily PM2.5 by Season",
        x = "Daily wind speed (m/s)",
-       y = "Daily PM2.5 (µg/m³)") +
+       y = "Daily PM2.5 (µg/m³, log scale)") +
   theme_minimal()
 ```
 
@@ -653,7 +655,7 @@ ggplot(air_analytic, aes(x = wspm, y = pm25)) +
 
 > a) The highest daily PM2.5 concentrations tend to occur on days with low wind speeds, particularly in winter and fall, while the relationship between wind speed and PM2.5 is less pronounced in summer.
 >
-> b) A scatterplot was used to show the relationship between wind speed and PM2.5, with separate panels to compare patterns across seasons. Transparency was used to reduce overplotting and make the distribution of observations easier to see.
+> b) A scatterplot with separate panels was used to compare the relationship between wind speed and PM2.5 across seasons. Transparency reduces overplotting, while a logarithmic y-axis makes patterns at lower PM2.5 concentrations easier to see.
 
 # Part 6: Linear Regression — PM~2.5~ (12 points)
 
@@ -705,9 +707,9 @@ summary(lm_full)$adj.r.squared
 
 **Your answer:**  
 
-> b) A 1 m/s higher daily wind speed is associated with approximately 23.0% lower PM2.5 concentrations, holding all other variables constant.
+> b) A 1 m/s higher daily wind speed is associated with approximately 23.0% lower PM2.5 concentrations, holding all other variables constant and assuming no effect modification.
 >
-> c) Daily PM2.5 concentrations are approximately 58.4% lower in summer than in spring (the reference group), holding all other variables constant.
+> c) Daily PM2.5 concentrations are approximately 58.4% lower in summer than in spring (the reference group), holding all other variables constant and assuming no effect modification.
 >
 > d) The adjusted R² is 0.514, meaning that the model explains approximately 51.4% of the variation in log-transformed daily PM2.5 concentrations, accounting for the number of predictors included in the model.
 
